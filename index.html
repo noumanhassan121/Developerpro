@@ -1,0 +1,758 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Full Stack Developer . Custom Code · WordPress · Digital Solutions</title>
+<link rel="icon" type="image/x-icon" href="./logo 1.png ">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=DM+Sans:ital,opsz,wght@0,9..40,300;0,9..40,400;0,9..40,500;1,9..40,300&family=DM+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+  *, *::before, *::after { margin: 0; padding: 0; box-sizing: border-box; }
+
+  :root {
+    --black: #0a0a0a;
+    --white: #f5f2ed;
+    --cream: #ede9e2;
+    --accent: #e8531a;
+    --accent2: #2a6ef5;
+    --muted: #6b6660;
+    --card-bg: #141414;
+    --border: rgba(245,242,237,0.1);
+    --ff-display: 'Bebas Neue', sans-serif;
+    --ff-body: 'DM Sans', sans-serif;
+    --ff-mono: 'DM Mono', monospace;
+  }
+
+  html { scroll-behavior: smooth; }
+
+  body {
+    background: var(--black);
+    color: var(--white);
+    font-family: var(--ff-body);
+    font-size: 16px;
+    line-height: 1.6;
+    overflow-x: hidden;
+    cursor: none;
+  }
+
+  /* Custom cursor */
+  #cursor { position: fixed; width: 10px; height: 10px; background: var(--accent); border-radius: 50%; pointer-events: none; z-index: 9999; transform: translate(-50%,-50%); transition: transform .1s, width .2s, height .2s, background .2s; }
+  #cursor-ring { position: fixed; width: 36px; height: 36px; border: 1px solid rgba(232,83,26,.4); border-radius: 50%; pointer-events: none; z-index: 9998; transform: translate(-50%,-50%); transition: transform .18s ease, width .2s, height .2s, opacity .2s; }
+  body:hover #cursor-ring { opacity: 1; }
+
+  /* Noise overlay */
+  body::before {
+    content: ''; position: fixed; inset: 0; z-index: 0; pointer-events: none;
+    background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 200 200' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)' opacity='1'/%3E%3C/svg%3E");
+    opacity: 0.025; background-size: 180px;
+  }
+
+  /* ─── NAV ─── */
+  nav {
+    position: fixed; top: 0; left: 0; right: 0; z-index: 100;
+    display: flex; align-items: center; justify-content: space-between;
+    padding: 1.2rem 3rem;
+    border-bottom: 1px solid var(--border);
+    backdrop-filter: blur(16px);
+    background: rgba(10,10,10,0.7);
+  }
+  .nav-logo { font-family: var(--ff-display); font-size: 1.6rem; letter-spacing: 2px; color: var(--accent); text-decoration: none; }
+  .nav-logo span { color: inherit; }
+  .nav-links { display: flex; gap: 2.4rem; list-style: none; }
+  .nav-links a { font-size: .85rem; font-weight: 500; letter-spacing: .08em; text-transform: uppercase; color: var(--muted); text-decoration: none; transition: color .2s; }
+  .nav-links a:hover { color: var(--white); }
+  
+  .nav-right { display: flex; align-items: center; gap: 1.5rem; }
+  .nav-cta { background: var(--accent); color: var(--white); padding: .55rem 1.4rem; border-radius: 2px; font-size: .8rem; font-weight: 500; letter-spacing: .06em; text-transform: uppercase; text-decoration: none; transition: background .2s, transform .15s; }
+  .nav-cta:hover { background: #d4481a; transform: translateY(-1px); }
+  
+  .mobile-menu-btn { display: none; background: none; border: none; color: var(--white); cursor: pointer; padding: 0.5rem; }
+
+  /* ─── HERO ─── */
+  .hero {
+    min-height: 100vh;
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    align-items: center;
+    padding: 8rem 3rem 4rem;
+    position: relative;
+    overflow: hidden;
+  }
+  .hero-bg-grid {
+    position: absolute; inset: 0; z-index: 0;
+    background-image:
+      linear-gradient(rgba(245,242,237,.03) 1px, transparent 1px),
+      linear-gradient(90deg, rgba(245,242,237,.03) 1px, transparent 1px);
+    background-size: 60px 60px;
+  }
+  .hero-accent-blob {
+    position: absolute; right: -10%; top: 10%; width: 55%; aspect-ratio: 1;
+    background: radial-gradient(ellipse at 60% 40%, rgba(232,83,26,.18) 0%, transparent 65%);
+    z-index: 0; pointer-events: none;
+    animation: blobPulse 8s ease-in-out infinite;
+  }
+  @keyframes blobPulse { 0%,100%{transform:scale(1) rotate(0deg)} 50%{transform:scale(1.07) rotate(4deg)} }
+
+  .hero-left { position: relative; z-index: 2; }
+  .hero-tag { display: inline-flex; align-items: center; gap: .5rem; font-family: var(--ff-mono); font-size: .75rem; color: var(--accent); border: 1px solid rgba(232,83,26,.3); padding: .35rem .8rem; border-radius: 2px; margin-bottom: 1.5rem; letter-spacing: .05em; }
+  .hero-tag::before { content: ''; display: inline-block; width: 7px; height: 7px; background: var(--accent); border-radius: 50%; animation: blink 1.4s ease-in-out infinite; }
+  @keyframes blink { 0%,100%{opacity:1} 50%{opacity:.3} }
+
+  .hero h1 {
+    font-family: var(--ff-display);
+    font-size: clamp(3.5rem, 7vw, 7rem);
+    line-height: .95;
+    letter-spacing: 2px;
+    margin-bottom: 1.8rem;
+  }
+  .hero h1 em { font-style: normal; color: var(--accent); }
+  .hero h1 .line-stroke {
+    -webkit-text-stroke: 1px var(--white);
+    color: transparent;
+  }
+  .hero-desc { font-size: 1.05rem; color: var(--muted); max-width: 480px; line-height: 1.7; margin-bottom: 2.5rem; font-weight: 300; }
+  .hero-desc strong { color: var(--white); font-weight: 500; }
+
+  .hero-btns { display: flex; gap: 1rem; flex-wrap: wrap; }
+  .btn-primary { background: var(--accent); color: var(--white); padding: .85rem 2rem; font-weight: 500; font-size: .9rem; letter-spacing: .04em; text-decoration: none; border-radius: 2px; transition: all .2s; display: inline-block; }
+  .btn-primary:hover { background: #d4481a; transform: translateY(-2px); }
+  .btn-outline { border: 1px solid var(--border); color: var(--white); padding: .85rem 2rem; font-weight: 400; font-size: .9rem; text-decoration: none; border-radius: 2px; transition: all .2s; display: inline-block; }
+  .btn-outline:hover { border-color: rgba(245,242,237,.4); background: rgba(245,242,237,.04); }
+
+  .hero-right { position: relative; z-index: 2; display: flex; justify-content: center; align-items: center; }
+  .code-window {
+    background: #111; border: 1px solid var(--border); border-radius: 8px; width: 100%; max-width: 500px;
+    overflow: hidden; box-shadow: 0 32px 80px rgba(0,0,0,.6), 0 0 0 1px rgba(255,255,255,.04);
+    animation: floatUp 6s ease-in-out infinite;
+  }
+  @keyframes floatUp { 0%,100%{transform:translateY(0)} 50%{transform:translateY(-12px)} }
+  .code-header { background: #1a1a1a; padding: .8rem 1rem; display: flex; align-items: center; gap: .5rem; border-bottom: 1px solid var(--border); }
+  .code-dot { width: 10px; height: 10px; border-radius: 50%; }
+  .code-dot.r { background: #ff5f57; } .code-dot.y { background: #ffbd2e; } .code-dot.g { background: #28ca41; }
+  .code-filename { font-family: var(--ff-mono); font-size: .72rem; color: var(--muted); margin-left: .5rem; }
+  .code-body { padding: 1.4rem 1.6rem; font-family: var(--ff-mono); font-size: .78rem; line-height: 1.9; }
+  .c-kw { color: #c792ea; } .c-fn { color: #82aaff; } .c-str { color: #c3e88d; }
+  .c-tag { color: #f07178; } .c-attr { color: #ffcb6b; } .c-val { color: #c3e88d; }
+  .c-cm { color: #546e7a; } .c-num { color: #f78c6c; } .c-acc { color: var(--accent); }
+  .typed-line { overflow: hidden; white-space: nowrap; border-right: 2px solid var(--accent); width: 0; animation: typeIn 2.5s steps(40,end) 1s forwards; }
+  @keyframes typeIn { to { width: 100%; } }
+  .blink-cursor { animation: blinkCursor .75s step-end infinite; }
+  @keyframes blinkCursor { 50%{border-color:transparent} }
+
+  /* ─── STATS BAR ─── */
+  .stats-bar {
+    border-top: 1px solid var(--border); border-bottom: 1px solid var(--border);
+    display: grid; grid-template-columns: repeat(4,1fr);
+    position: relative; z-index: 2;
+  }
+  .stat-item { padding: 2rem 3rem; border-right: 1px solid var(--border); }
+  .stat-item:last-child { border-right: none; }
+  .stat-num { font-family: var(--ff-display); font-size: 3.2rem; color: var(--white); letter-spacing: 1px; }
+  .stat-num span { color: var(--accent); }
+  .stat-label { font-size: .8rem; color: var(--muted); letter-spacing: .06em; text-transform: uppercase; margin-top: .2rem; }
+
+  /* ─── SECTION BASE ─── */
+  section { padding: 6rem 3rem; position: relative; }
+  .section-label { font-family: var(--ff-mono); font-size: .72rem; color: var(--accent); letter-spacing: .12em; text-transform: uppercase; margin-bottom: 1rem; display: flex; align-items: center; gap: .6rem; }
+  .section-label::before { content: '//'; color: var(--muted); }
+  h2.section-title { font-family: var(--ff-display); font-size: clamp(2.5rem, 5vw, 4.5rem); line-height: 1; letter-spacing: 1px; margin-bottom: 1rem; }
+  h2.section-title em { font-style: normal; -webkit-text-stroke: 1px var(--white); color: transparent; }
+  .section-sub { font-size: 1rem; color: var(--muted); max-width: 560px; line-height: 1.7; margin-bottom: 3.5rem; font-weight: 300; }
+
+  /* ─── SERVICES ─── */
+  .services-grid { display: grid; grid-template-columns: repeat(3,1fr); gap: 1px; background: var(--border); border: 1px solid var(--border); }
+  .service-card {
+    background: var(--black); padding: 2.4rem 2rem; position: relative; overflow: hidden;
+    transition: background .25s;
+  }
+  .service-card::after { content: ''; position: absolute; inset: 0; background: var(--accent); opacity: 0; transition: opacity .25s; }
+  .service-card:hover { background: #0f0f0f; }
+  .service-card:hover .service-icon-bg { opacity: .06; }
+  .service-num { font-family: var(--ff-mono); font-size: .72rem; color: var(--accent); margin-bottom: 1.2rem; }
+  .service-icon { font-size: 1.8rem; margin-bottom: 1rem; }
+  .service-title { font-family: var(--ff-display); font-size: 1.6rem; letter-spacing: 1px; margin-bottom: .8rem; }
+  .service-desc { font-size: .88rem; color: var(--muted); line-height: 1.7; margin-bottom: 1.2rem; }
+  .service-tags { display: flex; flex-wrap: wrap; gap: .4rem; }
+  .service-tag { font-size: .7rem; font-family: var(--ff-mono); background: rgba(245,242,237,.05); border: 1px solid var(--border); padding: .25rem .6rem; border-radius: 2px; color: var(--muted); }
+  .service-icon-bg { position: absolute; right: -1rem; bottom: -1rem; font-size: 7rem; opacity: .03; transition: opacity .25s; pointer-events: none; }
+
+  /* ─── FRONTEND SECTION ─── */
+  .frontend-section { background: #0d0d0d; border-top: 1px solid var(--border); border-bottom: 1px solid var(--border); }
+  .frontend-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 4rem; align-items: start; }
+  .fe-card { background: var(--card-bg); border: 1px solid var(--border); border-radius: 4px; padding: 1.8rem; margin-bottom: 1rem; transition: border-color .2s; }
+  .fe-card:hover { border-color: rgba(245,242,237,.2); }
+  .fe-card-head { display: flex; align-items: center; gap: .8rem; margin-bottom: .8rem; }
+  .fe-card-icon { width: 36px; height: 36px; border-radius: 4px; display: flex; align-items: center; justify-content: center; font-size: 1rem; flex-shrink: 0; }
+  .icon-blue { background: rgba(42,110,245,.15); }
+  .icon-orange { background: rgba(232,83,26,.15); }
+  .icon-green { background: rgba(40,202,65,.15); }
+  .icon-purple { background: rgba(199,121,234,.15); }
+  .fe-card-title { font-weight: 500; font-size: .95rem; }
+  .fe-card-body { font-size: .84rem; color: var(--muted); line-height: 1.65; }
+  .tech-chips { display: flex; flex-wrap: wrap; gap: .5rem; margin-top: 1.4rem; }
+  .tech-chip { font-family: var(--ff-mono); font-size: .7rem; padding: .3rem .75rem; border-radius: 12px; border: 1px solid; }
+  .chip-html { border-color: rgba(232,83,26,.4); color: #e8531a; background: rgba(232,83,26,.06); }
+  .chip-css { border-color: rgba(42,110,245,.4); color: #5b8df5; background: rgba(42,110,245,.06); }
+  .chip-js { border-color: rgba(255,205,30,.4); color: #ffcd1e; background: rgba(255,205,30,.06); }
+  .chip-react { border-color: rgba(97,218,251,.4); color: #61dafb; background: rgba(97,218,251,.06); }
+  .chip-php { border-color: rgba(119,123,179,.4); color: #7b7fb3; background: rgba(119,123,179,.06); }
+  .chip-mysql { border-color: rgba(0,117,143,.4); color: #00758f; background: rgba(0,117,143,.06); }
+  .chip-wp { border-color: rgba(33,117,155,.4); color: #21759b; background: rgba(33,117,155,.06); }
+  .chip-api { border-color: rgba(40,202,65,.4); color: #28ca41; background: rgba(40,202,65,.06); }
+
+  /* ─── WORDPRESS SECTION ─── */
+  .wp-showcase { display: grid; grid-template-columns: 1fr 1fr; gap: 1px; background: var(--border); border: 1px solid var(--border); margin-top: 3rem; }
+  .wp-item { background: var(--black); padding: 2rem; position: relative; overflow: hidden; }
+  .wp-item-tag { font-family: var(--ff-mono); font-size: .68rem; color: var(--accent2); letter-spacing: .1em; text-transform: uppercase; margin-bottom: .7rem; }
+  .wp-item-title { font-weight: 500; font-size: 1.1rem; margin-bottom: .5rem; }
+  .wp-item-desc { font-size: .84rem; color: var(--muted); line-height: 1.65; }
+  .wp-item-num { position: absolute; right: 1.5rem; top: 1.5rem; font-family: var(--ff-display); font-size: 3rem; color: rgba(245,242,237,.04); }
+  .wp-banner { background: linear-gradient(135deg, rgba(33,117,155,.12) 0%, rgba(42,110,245,.08) 100%); border: 1px solid rgba(42,110,245,.2); border-radius: 4px; padding: 1.8rem 2rem; margin-top: 2rem; display: flex; align-items: center; gap: 2rem; }
+  .wp-banner-icon { font-size: 2.5rem; flex-shrink: 0; }
+  .wp-banner-title { font-weight: 500; font-size: 1rem; margin-bottom: .3rem; }
+  .wp-banner-sub { font-size: .84rem; color: var(--muted); }
+
+  /* ─── BACKEND SECTION ─── */
+  .backend-section { background: #0d0d0d; border-top: 1px solid var(--border); }
+  .backend-grid { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 1.5rem; }
+  .be-card { background: var(--card-bg); border: 1px solid var(--border); border-radius: 4px; padding: 1.8rem; position: relative; overflow: hidden; transition: border-color .2s; }
+  .be-card:hover { border-color: rgba(245,242,237,.2); }
+  .be-card::before { content: ''; position: absolute; top: 0; left: 0; right: 0; height: 2px; }
+  .be-card.accent-orange::before { background: var(--accent); }
+  .be-card.accent-blue::before { background: var(--accent2); }
+  .be-card.accent-green::before { background: #28ca41; }
+  .be-icon { font-size: 1.6rem; margin-bottom: 1rem; }
+  .be-title { font-family: var(--ff-display); font-size: 1.4rem; letter-spacing: 1px; margin-bottom: .6rem; }
+  .be-desc { font-size: .84rem; color: var(--muted); line-height: 1.65; margin-bottom: 1rem; }
+  .be-list { list-style: none; display: flex; flex-direction: column; gap: .4rem; }
+  .be-list li { font-size: .8rem; color: var(--muted); padding-left: 1rem; position: relative; }
+  .be-list li::before { content: '→'; position: absolute; left: 0; color: var(--accent); }
+
+  /* ─── PROCESS ─── */
+  .process-steps { display: grid; grid-template-columns: repeat(5,1fr); gap: 0; position: relative; margin-top: 3rem; }
+  .process-steps::before { content: ''; position: absolute; top: 2rem; left: 10%; right: 10%; height: 1px; background: linear-gradient(90deg, transparent, var(--border), var(--border), var(--border), transparent); z-index: 0; }
+  .process-step { padding: 0 1rem; position: relative; z-index: 1; }
+  .process-num { width: 40px; height: 40px; border-radius: 50%; border: 1px solid var(--border); background: var(--black); display: flex; align-items: center; justify-content: center; font-family: var(--ff-mono); font-size: .75rem; color: var(--accent); margin-bottom: 1.2rem; transition: all .2s; }
+  .process-step:hover .process-num { background: var(--accent); color: var(--white); border-color: var(--accent); }
+  .process-step-title { font-weight: 500; font-size: .9rem; margin-bottom: .4rem; }
+  .process-step-desc { font-size: .78rem; color: var(--muted); line-height: 1.6; }
+
+  /* ─── CTA ─── */
+  .cta-section {
+    text-align: center; padding: 8rem 3rem;
+    background: radial-gradient(ellipse at center, rgba(232,83,26,.1) 0%, transparent 65%);
+    border-top: 1px solid var(--border);
+  }
+  .cta-section h2 { font-family: var(--ff-display); font-size: clamp(3rem, 6vw, 6rem); letter-spacing: 2px; margin-bottom: 1rem; }
+  .cta-section p { font-size: 1.05rem; color: var(--muted); max-width: 500px; margin: 0 auto 2.5rem; font-weight: 300; }
+  .cta-btns { display: flex; gap: 1rem; justify-content: center; flex-wrap: wrap; }
+
+  /* ─── FOOTER ─── */
+  footer { border-top: 1px solid var(--border); padding: 2rem 3rem; display: flex; align-items: center; justify-content: space-between; }
+  .footer-logo { font-family: var(--ff-display); font-size: 1.2rem; color: var(--accent); letter-spacing: 2px; }
+  .footer-logo span { color: inherit; }
+  .footer-right { font-size: .78rem; color: var(--muted); }
+
+  /* ─── ANIMATIONS ─── */
+  .reveal { opacity: 0; transform: translateY(28px); transition: opacity .7s ease, transform .7s ease; }
+  .reveal.visible { opacity: 1; transform: translateY(0); }
+  .reveal-delay-1 { transition-delay: .1s; }
+  .reveal-delay-2 { transition-delay: .2s; }
+  .reveal-delay-3 { transition-delay: .3s; }
+
+  /* ─── RESPONSIVE ─── */
+  
+  /* Disable custom cursor on touch devices to avoid layout/sticking issues */
+  @media (hover: none) and (pointer: coarse), (max-width: 768px) {
+    #cursor, #cursor-ring { display: none !important; }
+    body { cursor: auto; }
+    a, button { cursor: pointer; }
+  }
+
+  @media (max-width: 1024px) {
+    .hero { padding: 8rem 2rem 4rem; }
+    section { padding: 5rem 2rem; }
+    nav { padding: 1.2rem 2rem; }
+  }
+
+  @media (max-width: 900px) {
+    nav { padding: 1rem 1.5rem; }
+    
+    /* Mobile Menu Implementation */
+    .mobile-menu-btn { display: block; }
+    .nav-links {
+      position: absolute; top: 100%; left: 0; right: 0;
+      background: rgba(10,10,10,0.98); backdrop-filter: blur(16px);
+      flex-direction: column; padding: 2rem;
+      border-bottom: 1px solid var(--border);
+      display: none; /* hidden by default */
+    }
+    .nav-links.active { display: flex; }
+
+    .hero { grid-template-columns: 1fr; padding: 7rem 1.5rem 3rem; text-align: center; gap: 2rem; }
+    .hero-left { display: flex; flex-direction: column; align-items: center; }
+    .hero-desc { text-align: center; }
+    .hero-btns { justify-content: center; }
+    .hero-right { display: none; }
+
+    .stats-bar { grid-template-columns: 1fr 1fr; }
+    .stat-item { border-bottom: 1px solid var(--border); }
+    .stat-item:nth-child(even) { border-right: none; }
+
+    section { padding: 4rem 1.5rem; }
+    .services-grid { grid-template-columns: 1fr; }
+    .frontend-grid { grid-template-columns: 1fr; gap: 3rem; }
+    .wp-showcase { grid-template-columns: 1fr; }
+    .backend-grid { grid-template-columns: 1fr; gap: 1.5rem; }
+    
+    .process-steps { grid-template-columns: 1fr 1fr; gap: 2.5rem; margin-top: 2rem; }
+    .process-steps::before { display: none; }
+  }
+
+  @media (max-width: 600px) {
+    .nav-logo { font-size: 1.3rem; }
+    .nav-cta { padding: 0.4rem 1rem; font-size: 0.75rem; }
+    .nav-right { gap: 0.8rem; }
+
+    .stats-bar { grid-template-columns: 1fr; }
+    .stat-item:nth-child(odd) { border-right: none; }
+    .stat-item:last-child { border-bottom: none; }
+
+    .process-steps { grid-template-columns: 1fr; gap: 2rem; }
+
+    .wp-banner { flex-direction: column; text-align: center; gap: 1rem; padding: 1.5rem; }
+    
+    .cta-btns { flex-direction: column; width: 100%; }
+    .cta-btns a { width: 100%; text-align: center; }
+
+    footer { flex-direction: column; gap: 1rem; text-align: center; padding: 2rem 1.5rem; }
+  }
+</style>
+</head>
+<body>
+
+<div id="cursor"></div>
+<div id="cursor-ring"></div>
+
+<nav>
+  <a href="#" class="nav-logo">Developer<span>.</span>PRO</a>
+  
+  <ul class="nav-links" id="navLinks">
+    <li><a href="#services">Services</a></li>
+    <li><a href="#frontend">Frontend</a></li>
+    <li><a href="#wordpress">WordPress</a></li>
+    <li><a href="#backend">Backend</a></li>
+    <li><a href="#process">Process</a></li>
+  </ul>
+
+  <div class="nav-right">
+    <a href="#contact" class="nav-cta">Let's Talk →</a>
+    <button class="mobile-menu-btn" id="mobileMenuBtn" aria-label="Toggle Menu">
+      <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+        <line x1="3" y1="12" x2="21" y2="12"></line>
+        <line x1="3" y1="6" x2="21" y2="6"></line>
+        <line x1="3" y1="18" x2="21" y2="18"></line>
+      </svg>
+    </button>
+  </div>
+</nav>
+
+<section class="hero" id="home">
+  <div class="hero-bg-grid"></div>
+  <div class="hero-accent-blob"></div>
+  <div class="hero-left">
+    <div class="hero-tag">Available for projects</div>
+    <h1>
+      FULL<br>
+      <em>STACK</em><br>
+      <span class="line-stroke">BUILDER</span>
+    </h1>
+    <p class="hero-desc">
+      I hand Code <strong>custom web solutions</strong> that are fast, secure, and uniquely yours.
+      Bridging <strong>raw development</strong> and <strong>WordPress</strong> from dynamic web apps
+      to pixel perfect landing pages. W3C-validated. Production-ready.
+    </p>
+    <div class="hero-btns">
+      <a href="#services" class="btn-primary">Explore Services</a>
+      <a href="#contact" class="btn-outline">Start a Project</a>
+    </div>
+  </div>
+  <div class="hero-right">
+    <div class="code-window">
+      <div class="code-header">
+        <span class="code-dot r"></span><span class="code-dot y"></span><span class="code-dot g"></span>
+        <span class="code-filename">digital-solution.php</span>
+      </div>
+      <div class="code-body">
+        <div><span class="c-cm">// Full Stack Developer</span></div>
+        <div><span class="c-kw">class</span> <span class="c-fn">DevPro</span> {</div>
+        <div>&nbsp;&nbsp;<span class="c-kw">public</span> <span class="c-fn">$skills</span> = [</div>
+        <div>&nbsp;&nbsp;&nbsp;&nbsp;<span class="c-str">'HTML5'</span>, <span class="c-str">'CSS3'</span>,</div>
+        <div>&nbsp;&nbsp;&nbsp;&nbsp;<span class="c-str">'JavaScript'</span>, <span class="c-str">'PHP'</span>,</div>
+        <div>&nbsp;&nbsp;&nbsp;&nbsp;<span class="c-str">'MySQL'</span>, <span class="c-str">'WordPress'</span></div>
+        <div>&nbsp;&nbsp;];</div>
+        <div>&nbsp;</div>
+        <div>&nbsp;&nbsp;<span class="c-kw">function</span> <span class="c-fn">buildSolution</span>(<span class="c-num">$project</span>) {</div>
+        <div>&nbsp;&nbsp;&nbsp;&nbsp;<span class="c-kw">return</span> <span class="c-fn">$this</span>-&gt;</span></div>
+        <div class="typed-line blink-cursor">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;<span class="c-acc">deliver</span>(<span class="c-str">"excellence"</span>);</div>
+        <div>&nbsp;&nbsp;}</div>
+        <div>}</div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<div class="stats-bar">
+  <div class="stat-item reveal">
+    <div class="stat-num">5<span>+</span></div>
+    <div class="stat-label">Years Experience</div>
+  </div>
+  <div class="stat-item reveal reveal-delay-1">
+    <div class="stat-num">100<span>%</span></div>
+    <div class="stat-label">W3C Validated Code</div>
+  </div>
+  <div class="stat-item reveal reveal-delay-2">
+    <div class="stat-num">3<span>in1</span></div>
+    <div class="stat-label">Frontend · WP · Backend</div>
+  </div>
+  <div class="stat-item reveal reveal-delay-3">
+    <div class="stat-num">0<span>px</span></div>
+    <div class="stat-label">Cookie-Cutter Templates</div>
+  </div>
+</div>
+
+<section id="services">
+  <div class="section-label">What I do</div>
+  <h2 class="section-title">THREE STACKS.<br><em>ONE DEVELOPER.</em></h2>
+  <p class="section-sub">From a single landing page to a complete web application with database and CMS — I cover the full spectrum of modern web development.</p>
+  <div class="services-grid reveal">
+    <div class="service-card">
+      <div class="service-num">01</div>
+      <div class="service-icon">⬡</div>
+      <div class="service-title">FRONTEND DEVELOPMENT</div>
+      <div class="service-desc">Hand-coded, pixel-perfect interfaces using semantic HTML5, advanced CSS3, and vanilla JavaScript. Responsive across all devices. Animated. Accessible.</div>
+      <div class="service-tags">
+        <span class="service-tag">HTML5</span><span class="service-tag">CSS3</span><span class="service-tag">JavaScript</span><span class="service-tag">Responsive</span><span class="service-tag">W3C Validated</span>
+      </div>
+      <div class="service-icon-bg">⬡</div>
+    </div>
+    <div class="service-card">
+      <div class="service-num">02</div>
+      <div class="service-icon">⊞</div>
+      <div class="service-title">WORDPRESS DEVELOPMENT</div>
+      <div class="service-desc">Custom theme development, plugin integration, WooCommerce, Elementor, Gutenberg blocks, and full site optimization. The best of CMS with the power of custom code.</div>
+      <div class="service-tags">
+        <span class="service-tag">Custom Themes</span><span class="service-tag">WooCommerce</span><span class="service-tag">Plugins</span><span class="service-tag">Gutenberg</span><span class="service-tag">SEO</span>
+      </div>
+      <div class="service-icon-bg">⊞</div>
+    </div>
+    <div class="service-card">
+      <div class="service-num">03</div>
+      <div class="service-icon">◈</div>
+      <div class="service-title">BACKEND DEVELOPMENT</div>
+      <div class="service-desc">Robust server-side logic in PHP with MySQL databases. REST APIs, user authentication, admin dashboards, and dynamic data-driven applications built to scale.</div>
+      <div class="service-tags">
+        <span class="service-tag">PHP</span><span class="service-tag">MySQL</span><span class="service-tag">REST API</span><span class="service-tag">Authentication</span><span class="service-tag">CRUD</span>
+      </div>
+      <div class="service-icon-bg">◈</div>
+    </div>
+  </div>
+</section>
+
+<section id="frontend" class="frontend-section">
+  <div class="section-label">Frontend</div>
+  <h2 class="section-title">PIXEL PERFECT<br><em>INTERFACES</em></h2>
+  <p class="section-sub">Every element hand-coded with care. No page builders. No bloat. Just clean, fast, and beautiful interfaces that make an impression.</p>
+
+  <div class="frontend-grid">
+    <div>
+      <div class="fe-card reveal">
+        <div class="fe-card-head">
+          <div class="fe-card-icon icon-orange">🏗</div>
+          <div class="fe-card-title">Semantic HTML5 Markup</div>
+        </div>
+        <div class="fe-card-body">Properly structured, accessible, and search-engine-friendly code. Every page is built with meaningful tags, ARIA roles, and W3C validation as a standard — not an afterthought.</div>
+      </div>
+      <div class="fe-card reveal reveal-delay-1">
+        <div class="fe-card-head">
+          <div class="fe-card-icon icon-blue">🎨</div>
+          <div class="fe-card-title">Advanced CSS3 & Animations</div>
+        </div>
+        <div class="fe-card-body">Flexbox, CSS Grid, custom properties, keyframe animations, scroll effects, and media queries for every screen size. No Bootstrap dependency — pure, lean CSS that loads instantly.</div>
+      </div>
+      <div class="fe-card reveal reveal-delay-2">
+        <div class="fe-card-head">
+          <div class="fe-card-icon icon-green">⚡</div>
+          <div class="fe-card-title">JavaScript & Interactivity</div>
+        </div>
+        <div class="fe-card-body">Vanilla JS for maximum performance. Dynamic UI components, form validation, fetch API integrations, smooth animations, and DOM manipulation without heavy frameworks.</div>
+      </div>
+      <div class="fe-card reveal reveal-delay-3">
+        <div class="fe-card-head">
+          <div class="fe-card-icon icon-purple">📱</div>
+          <div class="fe-card-title">Fully Responsive Design</div>
+        </div>
+        <div class="fe-card-body">Mobile-first approach across all breakpoints. Your site looks and performs flawlessly on phones, tablets, laptops, and 4K displays — every pixel tested.</div>
+      </div>
+    </div>
+    <div>
+      <div class="section-label" style="margin-bottom:1rem">Tech stack</div>
+      <p style="color:var(--muted);font-size:.9rem;margin-bottom:1.5rem;line-height:1.7">My frontend toolkit — chosen for performance, longevity, and zero unnecessary dependencies.</p>
+      <div class="tech-chips">
+        <span class="tech-chip chip-html">HTML5</span>
+        <span class="tech-chip chip-css">CSS3</span>
+        <span class="tech-chip chip-js">JavaScript ES6+</span>
+        <span class="tech-chip chip-react">React (optional)</span>
+        <span class="tech-chip chip-css">Flexbox / Grid</span>
+        <span class="tech-chip chip-js">Fetch API</span>
+        <span class="tech-chip chip-html">ARIA / Accessibility</span>
+        <span class="tech-chip chip-css">CSS Variables</span>
+        <span class="tech-chip chip-js">LocalStorage</span>
+        <span class="tech-chip chip-html">Open Graph / SEO</span>
+        <span class="tech-chip chip-css">Keyframe Animations</span>
+        <span class="tech-chip chip-js">Form Validation</span>
+      </div>
+      <div style="margin-top:2.5rem;padding:1.5rem;background:var(--card-bg);border:1px solid var(--border);border-radius:4px;">
+        <div class="section-label" style="margin-bottom:.8rem">Deliverables</div>
+        <ul style="list-style:none;display:flex;flex-direction:column;gap:.6rem">
+          <li style="font-size:.85rem;color:var(--muted);padding-left:1.2rem;position:relative"><span style="position:absolute;left:0;color:var(--accent)">✓</span> Responsive Landing Pages</li>
+          <li style="font-size:.85rem;color:var(--muted);padding-left:1.2rem;position:relative"><span style="position:absolute;left:0;color:var(--accent)">✓</span> Multi-page Business Websites</li>
+          <li style="font-size:.85rem;color:var(--muted);padding-left:1.2rem;position:relative"><span style="position:absolute;left:0;color:var(--accent)">✓</span> Portfolio & Personal Sites</li>
+          <li style="font-size:.85rem;color:var(--muted);padding-left:1.2rem;position:relative"><span style="position:absolute;left:0;color:var(--accent)">✓</span> HTML Email Templates</li>
+          <li style="font-size:.85rem;color:var(--muted);padding-left:1.2rem;position:relative"><span style="position:absolute;left:0;color:var(--accent)">✓</span> UI Component Libraries</li>
+          <li style="font-size:.85rem;color:var(--muted);padding-left:1.2rem;position:relative"><span style="position:absolute;left:0;color:var(--accent)">✓</span> PSD / Figma to Code</li>
+          <li style="font-size:.85rem;color:var(--muted);padding-left:1.2rem;position:relative"><span style="position:absolute;left:0;color:var(--accent)">✓</span> Speed Optimization & Audits</li>
+        </ul>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section id="wordpress" class="wp-section">
+  <div class="section-label">WordPress</div>
+  <h2 class="section-title">WORDPRESS<br><em>MASTERY</em></h2>
+  <p class="section-sub">Not just theme installation. I build bespoke WordPress experiences — custom themes from scratch, tailored plugins, and optimized CMS setups your team can actually manage.</p>
+
+  <div class="wp-banner reveal">
+    <div class="wp-banner-icon">⊞</div>
+    <div>
+      <div class="wp-banner-title">The best of both worlds — custom code power inside a manageable CMS</div>
+      <div class="wp-banner-sub">I bridge the gap between raw hand-coding and WordPress, so you get speed, control, and ease of content management in one unified solution.</div>
+    </div>
+  </div>
+
+  <div class="wp-showcase reveal">
+    <div class="wp-item">
+      <div class="wp-item-num">01</div>
+      <div class="wp-item-tag">Theme Development</div>
+      <div class="wp-item-title">Custom WordPress Themes</div>
+      <div class="wp-item-desc">Built from scratch using the WordPress template hierarchy. No bloated premium themes — just clean, tailored code that matches your brand perfectly and loads fast.</div>
+    </div>
+    <div class="wp-item">
+      <div class="wp-item-num">02</div>
+      <div class="wp-item-tag">Page Builders</div>
+      <div class="wp-item-title">Elementor & Gutenberg</div>
+      <div class="wp-item-desc">Advanced customization with Elementor Pro and custom Gutenberg blocks. Your team gets a drag-and-drop editor; I ensure the output is still clean, valid code underneath.</div>
+    </div>
+    <div class="wp-item">
+      <div class="wp-item-num">03</div>
+      <div class="wp-item-tag">E-Commerce</div>
+      <div class="wp-item-title">WooCommerce Stores</div>
+      <div class="wp-item-desc">Full WooCommerce setup — custom product pages, checkout flow, payment gateway integration, and inventory management. Conversion-optimized and mobile-ready.</div>
+    </div>
+    <div class="wp-item">
+      <div class="wp-item-num">04</div>
+      <div class="wp-item-tag">Performance & SEO</div>
+      <div class="wp-item-title">Speed & Optimization</div>
+      <div class="wp-item-desc">Caching, CDN integration, image optimization, Core Web Vitals improvements, Yoast / RankMath SEO configuration, and security hardening — every WordPress site I deliver scores green.</div>
+    </div>
+    <div class="wp-item">
+      <div class="wp-item-num">05</div>
+      <div class="wp-item-tag">Plugin Development</div>
+      <div class="wp-item-title">Custom Plugins & Hooks</div>
+      <div class="wp-item-desc">Need functionality that doesn't exist? I write custom WordPress plugins using hooks, filters, and the WP REST API to extend your site's capabilities cleanly and securely.</div>
+    </div>
+    <div class="wp-item">
+      <div class="wp-item-num">06</div>
+      <div class="wp-item-tag">Migration & Support</div>
+      <div class="wp-item-title">Migration & Maintenance</div>
+      <div class="wp-item-desc">Migrate from any platform to WordPress, or between hosts, without downtime. Ongoing maintenance packages available — updates, backups, security monitoring, and content edits.</div>
+    </div>
+  </div>
+
+  <div style="margin-top:2rem">
+    <div class="tech-chips">
+      <span class="tech-chip chip-wp">WordPress</span>
+      <span class="tech-chip chip-wp">WooCommerce</span>
+      <span class="tech-chip chip-wp">Elementor Pro</span>
+      <span class="tech-chip chip-wp">Gutenberg Blocks</span>
+      <span class="tech-chip chip-php">PHP (WP Functions)</span>
+      <span class="tech-chip chip-wp">Custom Post Types</span>
+      <span class="tech-chip chip-api">WP REST API</span>
+      <span class="tech-chip chip-wp">ACF / Meta Boxes</span>
+      <span class="tech-chip chip-wp">Yoast / RankMath</span>
+      <span class="tech-chip chip-wp">Child Themes</span>
+    </div>
+  </div>
+</section>
+
+<section id="backend" class="backend-section">
+  <div class="section-label">Backend</div>
+  <h2 class="section-title">POWERFUL<br><em>BACKEND</em></h2>
+  <p class="section-sub">The engine under the hood. Secure PHP logic, optimized MySQL databases, and REST APIs that power everything from user authentication to real-time data dashboards.</p>
+
+  <div class="backend-grid reveal">
+    <div class="be-card accent-orange">
+      <div class="be-icon">⚙</div>
+      <div class="be-title">PHP DEVELOPMENT</div>
+      <div class="be-desc">Server-side logic built with modern PHP. Clean, secure, and well-structured code using OOP principles and MVC patterns.</div>
+      <ul class="be-list">
+        <li>Object-Oriented PHP</li>
+        <li>Form handling & validation</li>
+        <li>Session & cookie management</li>
+        <li>File upload & processing</li>
+        <li>Email via PHPMailer / SMTP</li>
+        <li>Payment gateway integration</li>
+      </ul>
+    </div>
+    <div class="be-card accent-blue">
+      <div class="be-icon">🗄</div>
+      <div class="be-title">MYSQL DATABASES</div>
+      <div class="be-desc">Relational database design, normalization, and optimization. From simple blogs to complex multi-table apps with thousands of records.</div>
+      <ul class="be-list">
+        <li>Database design & schema</li>
+        <li>Complex JOINs & queries</li>
+        <li>Stored procedures & triggers</li>
+        <li>Indexing & query optimization</li>
+        <li>PDO prepared statements</li>
+        <li>phpMyAdmin / CLI management</li>
+      </ul>
+    </div>
+    <div class="be-card accent-green">
+      <div class="be-icon">🔌</div>
+      <div class="be-title">REST API & INTEGRATIONS</div>
+      <div class="be-desc">Build and consume APIs. Connect your site to third-party services, mobile apps, or create a full headless architecture.</div>
+      <ul class="be-list">
+        <li>Custom REST API endpoints</li>
+        <li>JSON data exchange</li>
+        <li>Third-party API integration</li>
+        <li>OAuth & JWT authentication</li>
+        <li>Webhook implementation</li>
+        <li>Headless WordPress setup</li>
+      </ul>
+    </div>
+  </div>
+</section>
+
+<section id="process" class="process-section">
+  <div class="section-label">How it works</div>
+  <h2 class="section-title">MY PROCESS</h2>
+  <p class="section-sub">A structured approach that ensures every project is delivered on time, on budget, and above expectations.</p>
+
+  <div class="process-steps">
+    <div class="process-step reveal">
+      <div class="process-num">01</div>
+      <div class="process-step-title">Discovery</div>
+      <div class="process-step-desc">Understanding your goals, audience, and technical requirements before a single line of code is written.</div>
+    </div>
+    <div class="process-step reveal reveal-delay-1">
+      <div class="process-num">02</div>
+      <div class="process-step-title">Planning</div>
+      <div class="process-step-desc">Wireframes, tech stack decisions, database schema, and timeline — all agreed before development begins.</div>
+    </div>
+    <div class="process-step reveal reveal-delay-2">
+      <div class="process-num">03</div>
+      <div class="process-step-title">Development</div>
+      <div class="process-step-desc">Clean, commented, and modular code. Regular progress updates and staging environment access throughout.</div>
+    </div>
+    <div class="process-step reveal reveal-delay-3">
+      <div class="process-num">04</div>
+      <div class="process-step-title">Testing</div>
+      <div class="process-step-desc">Cross-browser testing, W3C validation, mobile testing, performance audits, and security review.</div>
+    </div>
+    <div class="process-step reveal">
+      <div class="process-num">05</div>
+      <div class="process-step-title">Launch & Support</div>
+      <div class="process-step-desc">Smooth deployment, DNS setup, final QA, and ongoing support to keep your project running perfectly.</div>
+    </div>
+  </div>
+</section>
+
+<section class="cta-section" id="contact">
+  <div class="section-label" style="justify-content:center">Get in touch</div>
+  <h2>LET'S BUILD<br>SOMETHING <em style="-webkit-text-stroke:1px var(--white);color:transparent">GREAT.</em></h2>
+  <p>Have a project in mind? Whether it's a landing page, web app, or full WordPress site — I'd love to discuss it.</p>
+  <div class="cta-btns">
+    <a href="mailto:noumanhassan671@gmail.com" class="btn-primary">Start a Conversation →</a>
+    <a href="#services" class="btn-outline">View Services</a>
+  </div>
+  <div style="margin-top:3rem;display:flex;gap:2rem;justify-content:center;flex-wrap:wrap">
+    <span style="font-size:.8rem;color:var(--muted);font-family:var(--ff-mono)">✓ Free consultation</span>
+    <span style="font-size:.8rem;color:var(--muted);font-family:var(--ff-mono)">✓ Fixed-price quotes</span>
+    <span style="font-size:.8rem;color:var(--muted);font-family:var(--ff-mono)">✓ Source code included</span>
+    <span style="font-size:.8rem;color:var(--muted);font-family:var(--ff-mono)">✓ Post-launch support</span>
+  </div>
+</section>
+
+<footer>
+  <div class="footer-logo">DEV<span>.</span>PRO</div>
+  <div class="footer-right">HTML · CSS · JS · PHP · MySQL · WordPress — Built clean. Built to last.</div>
+</footer>
+
+<script>
+  // Mobile Menu Toggle
+  const mobileBtn = document.getElementById('mobileMenuBtn');
+  const navLinks = document.getElementById('navLinks');
+  
+  mobileBtn.addEventListener('click', () => {
+    navLinks.classList.toggle('active');
+  });
+
+  // Close menu when a link is clicked
+  navLinks.querySelectorAll('a').forEach(link => {
+    link.addEventListener('click', () => {
+      navLinks.classList.remove('active');
+    });
+  });
+
+  // Custom cursor
+  const cursor = document.getElementById('cursor');
+  const ring = document.getElementById('cursor-ring');
+  document.addEventListener('mousemove', e => {
+    cursor.style.left = e.clientX + 'px';
+    cursor.style.top = e.clientY + 'px';
+    setTimeout(() => {
+      ring.style.left = e.clientX + 'px';
+      ring.style.top = e.clientY + 'px';
+    }, 60);
+  });
+  
+  document.querySelectorAll('a, button').forEach(el => {
+    el.addEventListener('mouseenter', () => { 
+      cursor.style.transform = 'translate(-50%,-50%) scale(2.5)'; 
+      cursor.style.background = 'var(--accent2)'; 
+    });
+    el.addEventListener('mouseleave', () => { 
+      cursor.style.transform = 'translate(-50%,-50%) scale(1)'; 
+      cursor.style.background = 'var(--accent)'; 
+    });
+  });
+
+  // Scroll reveal
+  const reveals = document.querySelectorAll('.reveal');
+  const observer = new IntersectionObserver(entries => {
+    entries.forEach(e => { if(e.isIntersecting) { e.target.classList.add('visible'); } });
+  }, { threshold: 0.12 });
+  reveals.forEach(el => observer.observe(el));
+
+  // Smooth nav
+  document.querySelectorAll('a[href^="#"]').forEach(a => {
+    a.addEventListener('click', e => {
+      const target = document.querySelector(a.getAttribute('href'));
+      if(target) { e.preventDefault(); target.scrollIntoView({ behavior: 'smooth' }); }
+    });
+  });
+</script>
+</body>
+</html>
